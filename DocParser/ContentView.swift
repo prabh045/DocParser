@@ -8,15 +8,22 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var secret = "Wait for it..."
+    
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            ScrollView([.horizontal, .vertical]) {
+                Text(secret)
+                    .font(.system(.body, design: .monospaced))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize()
+                    .textSelection(.enabled)
+            }
+            .padding()
         }
         .task({
-            try? await DocParser.parseData()
+            let output = try? await DocParser.parseData()
+            self.secret = output ?? "Secret is Not Available"
         })
         .padding()
     }

@@ -17,12 +17,11 @@ enum ApiError: Error {
 }
 
 class DocParser {
-    static func parseData(url: String = "") async throws {
-        let testUrl = "https://docs.google.com/document/d/e/2PACX-1vTMOmshQe8YvaRXi6gEPKKlsC6UpFJSMAk4mQjLm_u1gmHdVVTaeh7nBNFBRlui0sTZ-snGwZM4DBCT/pub"
+    static func parseData(url: String = "") async throws -> String {
+        let _ = "https://docs.google.com/document/d/e/2PACX-1vTMOmshQe8YvaRXi6gEPKKlsC6UpFJSMAk4mQjLm_u1gmHdVVTaeh7nBNFBRlui0sTZ-snGwZM4DBCT/pub"
         let url = "https://docs.google.com/document/d/e/2PACX-1vSvM5gDlNvt7npYHhp_XfsJvuntUhq184By5xO_pA4b_gCWeXb6dM6ZxwN8rE6S4ghUsCj2VKR21oEP/pub"
         
         guard let docUrl = URL(string: url) else {
-            print("invalid url")
             throw ApiError.invalidURL
         }
         
@@ -30,34 +29,28 @@ class DocParser {
             let (data, response) = try await URLSession.shared.data(from: docUrl)
             
             guard let response = response as? HTTPURLResponse else {
-                print("invalidURLResponse")
                 throw ApiError.invalidURLResponse
             }
             
             guard response.statusCode == 200 else {
-                print("wrongStatusCode")
                 throw ApiError.wrongStatusCode
             }
             
             guard let stringData = String(data: data, encoding: .utf8) else {
-                print("invalidStringData")
                 throw ApiError.invalidStringData
             }
             
             let document = try SwiftSoup.parse(stringData)
             let table = try document.select("table").first()
             
-            print("Content is \n\n \(stringData) \n\n\n")
-            print("------------------------")
-            
             guard let rows = try table?.select("tr") else {
-                return
+                throw ApiError.invalidStringData
             }
             
             let coordinates = try convertToCoordinates(from: rows)
-            converToGrid(from: coordinates)
+            let output = converToGrid(from: coordinates)
+            return output
         } catch (let error) {
-            print("error getting data \(error.localizedDescription)")
             throw ApiError.dataParseError(error.localizedDescription)
         }
     }
@@ -87,11 +80,11 @@ class DocParser {
             let characterCoordinate = CharacterCoordinate(x: xCoordinate, y: yCoordinate, character: character)
             coordinates.append(characterCoordinate)
         }
-        print("cooridnate are \(coordinates)")
         return coordinates
     }
     
-    static func converToGrid(from coordinates: [CharacterCoordinate]) {
+    @discardableResult
+    static func converToGrid(from coordinates: [CharacterCoordinate]) -> String {
         let maxX = coordinates.map(\.x).max() ?? 0
         let maxY = coordinates.map(\.y).max() ?? 0
         
@@ -102,8 +95,13 @@ class DocParser {
         }
         
         for row in grid.reversed() {
+            //for debug console
             print(row.joined())
         }
+        
+        return grid.reversed()
+            .map { $0.joined() }
+            .joined(separator: "\n")
     }
     
 }
