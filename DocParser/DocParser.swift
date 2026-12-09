@@ -18,10 +18,10 @@ enum ApiError: Error {
 
 class DocParser {
     static func parseData(url: String = "") async throws -> String {
-        let _ = "https://docs.google.com/document/d/e/2PACX-1vTMOmshQe8YvaRXi6gEPKKlsC6UpFJSMAk4mQjLm_u1gmHdVVTaeh7nBNFBRlui0sTZ-snGwZM4DBCT/pub"
-        let sampleUrl = "https://docs.google.com/document/d/e/2PACX-1vSvM5gDlNvt7npYHhp_XfsJvuntUhq184By5xO_pA4b_gCWeXb6dM6ZxwN8rE6S4ghUsCj2VKR21oEP/pub"
+        let sampleUrlA = "https://docs.google.com/document/d/e/2PACX-1vQaBgEY6vgWKgKaQvwST8XLARzmkEPGh4DXxY6aZSYrBVlIioWjQU-lIwL8t3VLILY32WWkO3FMiCKq/pub"
+        let sampleUrlB = "https://docs.google.com/document/d/e/2PACX-1vSRT8AEyh_KVAXlnEBvJvhQPOkli9jO29y9pfwwhWGxCnXy4QnXjrKatf3ekcbafA/pub"
         
-        guard let docUrl = URL(string: url.isEmpty ? sampleUrl : url) else {
+        guard let docUrl = URL(string: url.isEmpty ? sampleUrlB : url) else {
             throw ApiError.invalidURL
         }
         
